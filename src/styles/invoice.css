@@ -157,7 +157,7 @@
 }
 .inv__stamp--paid { color: #1d7a4a; }
 .inv__stamp--partial { color: #b45309; font-size: 15px; max-width: 42mm; }
-.inv__signature { width: 64mm; text-align: center; font-size: 11px; color: var(--muted); }
+.inv__signature { width: 64mm; margin-bottom: 8mm; text-align: center; font-size: 11px; color: var(--muted); }
 .inv__for { margin-bottom: 1mm; }
 .inv__stampimg { height: 19mm; display: grid; place-items: center; }
 .inv__stampimg img { max-height: 19mm; max-width: 100%; object-fit: contain; }
