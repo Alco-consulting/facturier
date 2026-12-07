@@ -181,7 +181,6 @@ export default function InvoicePreview({ inv, company, totals }) {
       <div className="inv__spacer" />
 
       <section className="inv__sign">
-        <p className="inv__thanks">{company.thanks}</p>
         {inv.status && (
           <div className={`inv__stamp inv__stamp--${inv.status}`}>
             {inv.status === 'paid' ? 'Payée' : 'Partiellement payée'}

@@ -50,7 +50,6 @@ export const DEFAULT_COMPANY = {
   signatoryRole: '',
   stamp: null,
   footer: '',
-  thanks: 'Merci pour votre confiance',
   currency: 'GNF',
   taxEnabled: true,
   taxRate: 18,

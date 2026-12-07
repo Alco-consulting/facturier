@@ -156,9 +156,6 @@ export default function CompanyPanel({ company, setCompany, saveOk }) {
 
       <Section title="Bas de page">
         <div className="grid2">
-          <Field label="Message de remerciement" wide>
-            <Text value={company.thanks} onChange={set('thanks')} />
-          </Field>
           <Field label="Texte du pied de page" wide>
             <Area
               value={company.footer}

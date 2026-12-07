@@ -149,7 +149,6 @@
   display: flex; justify-content: space-between; align-items: flex-end; gap: 8mm;
   padding: 0 var(--pad) 7mm; break-inside: avoid;
 }
-.inv__thanks { font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-size: 26px; line-height: 1.1; color: var(--accent); max-width: 70mm; }
 .inv__stamp {
   padding: 2mm 5mm; border: 3px double currentColor; border-radius: 8px;
   font-size: 19px; font-weight: 800; letter-spacing: 0.02em; text-align: center; line-height: 1.1;
@@ -157,7 +156,7 @@
 }
 .inv__stamp--paid { color: #1d7a4a; }
 .inv__stamp--partial { color: #b45309; font-size: 15px; max-width: 42mm; }
-.inv__signature { width: 64mm; margin-bottom: 8mm; text-align: center; font-size: 11px; color: var(--muted); }
+.inv__signature { width: 64mm; margin-left: auto; margin-bottom: 8mm; text-align: center; font-size: 11px; color: var(--muted); }
 .inv__for { margin-bottom: 1mm; }
 .inv__stampimg { height: 19mm; display: grid; place-items: center; }
 .inv__stampimg img { max-height: 19mm; max-width: 100%; object-fit: contain; }
