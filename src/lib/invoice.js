@@ -1,5 +1,5 @@
 import defaultLogo from '../assets/logo-alco.png'
-import { addDaysISO, compactDate, currencyOf, parseNum, roundTo, todayISO } from './format.js'
+import { addDaysISO, compactDate, currencyOf, fmtNumber, parseNum, roundTo, todayISO } from './format.js'
 
 export const DOC_TYPES = {
   FACTURE: {
@@ -14,6 +14,17 @@ export const DOC_TYPES = {
     title: 'Devis', prefix: 'DEV', billedTo: 'Adressé à', due: 'Valable jusqu’au',
     words: 'Arrêté le présent devis à la somme de',
   },
+  RECU: {
+    title: 'Reçu de paiement', short: 'Reçu', prefix: 'REC', billedTo: 'Reçu de', due: '',
+    words: 'La somme de',
+  },
+}
+
+export const PAYMENT_METHODS = {
+  cash: { label: 'Espèces' },
+  check: { label: 'Chèque', ref: 'N° du chèque', bank: 'Banque' },
+  transfer: { label: 'Virement', ref: 'Référence du virement', bank: 'Banque' },
+  mobile: { label: 'Mobile Money', ref: 'N° de transaction', bank: 'Opérateur', bankHint: 'Orange Money, MTN MoMo…' },
 }
 
 export const ACCENTS = [
@@ -88,7 +99,37 @@ export function newInvoice(company) {
     fees: '',
     deposit: '',
     notes: company.notes,
+    receipt: newReceipt(),
   }
+}
+
+export const newReceipt = () => ({
+  amount: '', method: 'cash', methodRef: '', bank: '', purpose: '',
+  invoiceRef: '', invoiceTotal: '', previouslyPaid: '',
+})
+
+/** Reçu pré-rempli à partir de la facture en cours (montant = reste à payer). */
+export function receiptFromInvoice(inv, totals) {
+  const d = currencyOf(inv.currency).decimals
+  const n = (v) => (v > 0 ? fmtNumber(v, d) : '')
+  return {
+    ...inv.receipt,
+    amount: n(totals.due),
+    purpose: `Règlement de la ${DOC_TYPES[inv.type].title.toLowerCase()} N° ${inv.number}`,
+    invoiceRef: inv.number,
+    invoiceTotal: n(totals.total),
+    previouslyPaid: n(totals.deposit),
+  }
+}
+
+export function computeReceipt(inv) {
+  const d = currencyOf(inv.currency).decimals
+  const r = inv.receipt
+  const amount = roundTo(parseNum(r.amount), d)
+  const invoiceTotal = roundTo(parseNum(r.invoiceTotal), d)
+  const previouslyPaid = roundTo(parseNum(r.previouslyPaid), d)
+  const remaining = roundTo(invoiceTotal - previouslyPaid - amount, d)
+  return { amount, invoiceTotal, previouslyPaid, remaining, settled: invoiceTotal > 0 && remaining <= 0 }
 }
 
 export const SAMPLE_ITEMS = () => [

@@ -1,6 +1,6 @@
 # Facturier
 
-Petite application React pour saisir et imprimer des factures, factures proforma et devis.
+Petite application React pour saisir et imprimer des factures, factures proforma, devis et reçus de paiement.
 Aucune base de données : seules les informations de l'entreprise sont gardées, dans le navigateur.
 
 ## Démarrer
@@ -41,6 +41,7 @@ Le nom du PDF proposé reprend le type, le numéro et le client : `Facture - FAC
 ## Fonctionnalités
 
 - Facture, facture proforma, devis (titre, libellés et numéro adaptés).
+- Reçu de paiement (numéro `REC-…`) : montant reçu en chiffres et en lettres, mode de paiement (espèces, chèque, virement, Mobile Money) avec référence et banque ou opérateur, motif, facture concernée et reste à payer, tampon « Payé » ou « Acompte ». Format carnet : une fiche en cases de 210 mm de large, environ 11 cm de haut, imprimée en haut de la feuille A4, à découper. Passer une facture remplie en type Reçu pré-remplit le reçu (client, n° de facture, montant = reste à payer).
 - Lignes : désignation, détail facultatif, quantité, unité, prix unitaire ; monter, descendre, dupliquer, supprimer. Entrée ajoute une ligne.
 - Remise en % ou en montant, TVA activable (18 % par défaut), frais (livraison, gestion…), acompte et reste à payer.
 - Montant en toutes lettres (« Arrêtée la présente facture à la somme de… »), règles françaises respectées.
@@ -59,8 +60,10 @@ src/
     DocumentPanel.jsx        type, numéro, dates, modalités, statut, remarques
     ClientPanel.jsx          client et adresse de livraison
     ItemsPanel.jsx           lignes, remise, TVA, frais, acompte
+    ReceiptPanel.jsx         reçu : montant, mode de paiement, facture concernée
     CompanyPanel.jsx         infos entreprise (enregistrées), apparence, sauvegarde
     InvoicePreview.jsx       la facture A4 elle-même
+    ReceiptPreview.jsx       le reçu de paiement (petit format en cases)
     ui.jsx                   champs, boutons segmentés, interrupteurs, fenêtre modale
   lib/
     invoice.js               valeurs par défaut, types de document, calcul des totaux
@@ -70,6 +73,7 @@ src/
   styles/
     app.css                  interface et règles d'impression
     invoice.css              mise en page de la facture
+    receipt.css              mise en page du reçu
 ```
 
 ## Personnaliser

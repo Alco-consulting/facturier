@@ -1,13 +1,15 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Eye, FilePlus2, PencilLine, Printer } from 'lucide-react'
-import { DEFAULT_COMPANY, DOC_TYPES, computeTotals, isItemFilled, newInvoice } from './lib/invoice.js'
+import { DEFAULT_COMPANY, DOC_TYPES, computeReceipt, computeTotals, isItemFilled, newInvoice } from './lib/invoice.js'
 import { loadCompany, saveCompany } from './lib/storage.js'
 import { fmtMoney } from './lib/format.js'
 import DocumentPanel from './components/DocumentPanel.jsx'
 import ClientPanel from './components/ClientPanel.jsx'
 import ItemsPanel from './components/ItemsPanel.jsx'
+import ReceiptPanel from './components/ReceiptPanel.jsx'
 import CompanyPanel from './components/CompanyPanel.jsx'
 import InvoicePreview from './components/InvoicePreview.jsx'
+import ReceiptPreview from './components/ReceiptPreview.jsx'
 import { Modal } from './components/ui.jsx'
 
 const TABS = [
@@ -60,9 +62,11 @@ export default function App() {
   useEffect(() => { setSaveOk(saveCompany(company)) }, [company])
 
   const totals = useMemo(() => computeTotals(inv), [inv])
+  const receipt = useMemo(() => computeReceipt(inv), [inv])
   const patch = (p) => setInv((v) => ({ ...v, ...p }))
   const doc = DOC_TYPES[inv.type]
-  const dirty = Object.values(inv.client).some((v) => v.trim()) || inv.items.some(isItemFilled)
+  const isReceipt = inv.type === 'RECU'
+  const dirty = Object.values(inv.client).some((v) => v.trim()) || inv.items.some(isItemFilled) || receipt.amount > 0
 
   // Évite de perdre une facture en cours en fermant l'onglet par erreur.
   useEffect(() => {
@@ -116,7 +120,7 @@ export default function App() {
 
         <div className="topbar__total" aria-live="polite">
           <span>{doc.title} {inv.number}</span>
-          <b>{fmtMoney(totals.total, inv.currency)}</b>
+          <b>{fmtMoney(isReceipt ? receipt.amount : totals.total, inv.currency)}</b>
         </div>
 
         <div className="topbar__actions">
@@ -141,21 +145,25 @@ export default function App() {
                 className="tab"
                 onClick={() => setTab(t.id)}
               >
-                {t.label}
-                {t.id === 'items' && <span className="tab__count">{inv.items.filter(isItemFilled).length}</span>}
+                {t.id === 'items' && isReceipt ? 'Paiement' : t.label}
+                {t.id === 'items' && !isReceipt && <span className="tab__count">{inv.items.filter(isItemFilled).length}</span>}
               </button>
             ))}
           </nav>
           <div className="panel" key={tab}>
-            {tab === 'doc' && <DocumentPanel inv={inv} patch={patch} />}
+            {tab === 'doc' && <DocumentPanel inv={inv} patch={patch} totals={totals} />}
             {tab === 'client' && <ClientPanel inv={inv} patch={patch} />}
-            {tab === 'items' && <ItemsPanel inv={inv} patch={patch} totals={totals} />}
+            {tab === 'items' && (isReceipt
+              ? <ReceiptPanel inv={inv} patch={patch} receipt={receipt} />
+              : <ItemsPanel inv={inv} patch={patch} totals={totals} />)}
             {tab === 'company' && <CompanyPanel company={company} setCompany={setCompany} saveOk={saveOk} />}
           </div>
         </aside>
 
         <ScaledPreview>
-          <InvoicePreview inv={inv} company={company} totals={totals} />
+          {isReceipt
+            ? <ReceiptPreview inv={inv} company={company} receipt={receipt} />
+            : <InvoicePreview inv={inv} company={company} totals={totals} />}
         </ScaledPreview>
       </main>
 

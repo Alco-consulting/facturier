@@ -1,0 +1,87 @@
+/*
+  Reçu de paiement au format carnet : une fiche en cases de 210 mm de large,
+  environ 105 mm de haut, imprimée en haut de la feuille A4 puis découpée.
+*/
+.rc {
+  --accent: #1b4a7a;
+  --deep: color-mix(in srgb, var(--accent) 72%, #06121f);
+  --soft: color-mix(in srgb, var(--accent) 6%, #fff);
+  --line: color-mix(in srgb, var(--accent) 30%, #fff);
+  --ink: #16212e;
+  --muted: #5b6979;
+
+  width: 210mm;
+  padding: 8mm;
+  background: #fff;
+  color: var(--ink);
+  font: 400 11px/1.4 'Manrope Variable', 'Manrope', system-ui, sans-serif;
+  font-variant-numeric: tabular-nums lining-nums;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+  break-inside: avoid;
+}
+.rc * { box-sizing: border-box; }
+:where(.rc) :where(h1, p) { margin: 0; }
+
+/* Les cases : le fond de la grille dessine les traits entre elles. */
+.rc__form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 62mm;
+  gap: 1px;
+  border: 1.5px solid var(--accent);
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--line);
+}
+.rc__cell { position: relative; padding: 2mm 3mm; background: #fff; color: var(--muted); min-width: 0; overflow-wrap: anywhere; }
+.rc__wide { grid-column: span 2; }
+.rc__lbl { display: block; margin-bottom: 1mm; font-size: 9.5px; font-weight: 700; color: var(--accent); letter-spacing: 0.02em; }
+.rc__name { font-size: 12.5px; font-weight: 800; color: var(--ink); line-height: 1.3; }
+.rc__text { font-size: 11.5px; font-weight: 650; color: var(--ink); }
+.rc__notes { margin-top: 1mm; font-size: 10px; white-space: pre-line; }
+
+/* En-tête */
+.rc__head { grid-column: span 2; display: flex; align-items: center; gap: 3.5mm; padding: 3mm; background: var(--soft); }
+.rc__logo { width: 11mm; height: 11mm; object-fit: contain; flex: none; }
+.rc__head h1 { font-size: 24px; font-weight: 800; line-height: 1; letter-spacing: -0.03em; color: var(--accent); }
+.rc__no { display: flex; flex-direction: column; justify-content: center; background: var(--soft); }
+.rc__no b { font-size: 14px; font-weight: 800; color: var(--ink); }
+
+/* Montants */
+.rc__sums { display: flex; flex-direction: column; justify-content: center; gap: 0.6mm; }
+.rc__row { display: flex; justify-content: space-between; gap: 2mm; }
+.rc__row b { color: var(--ink); font-weight: 650; white-space: nowrap; }
+.rc__total {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 2mm;
+  margin: 0.8mm -1mm; padding: 1.8mm 2.4mm; border-radius: 5px;
+  background: var(--accent); color: #fff;
+}
+.rc__total span { font-size: 10.5px; font-weight: 700; }
+.rc__total b { font-size: 15px; font-weight: 800; white-space: nowrap; }
+.rc__due, .rc__due b { color: var(--accent); font-weight: 800; }
+
+/* Montant en lettres, écrit comme sur un chèque */
+.rc__words {
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-style: italic;
+  font-size: 17px;
+  line-height: 1.25;
+  color: var(--deep);
+}
+
+/* Cachet et signature */
+.rc__sign { min-height: 22mm; }
+.rc__stampimg { position: absolute; right: 6mm; top: 2mm; bottom: 2mm; display: grid; place-items: center; }
+.rc__stampimg img { max-height: 18mm; max-width: 40mm; object-fit: contain; }
+.rc__signer { position: absolute; left: 3mm; bottom: 2.2mm; display: flex; flex-direction: column; line-height: 1.3; }
+.rc__signer b { color: var(--ink); font-size: 11px; }
+.rc__stamp {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(-8deg);
+  padding: 1.2mm 4mm; border: 3px double currentColor; border-radius: 6px;
+  font-size: 17px; font-weight: 800; letter-spacing: 0.04em; color: #1d7a4a; opacity: 0.85;
+}
+.rc__stamp--partial { color: #b45309; }
+
+@media print {
+  .ph { display: none !important; }
+}
