@@ -41,7 +41,7 @@ Le nom du PDF proposé reprend le type, le numéro et le client : `Facture - FAC
 ## Fonctionnalités
 
 - Facture, facture proforma, devis (titre, libellés et numéro adaptés).
-- Reçu de paiement (numéro `REC-…`), au format A4 comme la facture : client complet (RCCM, NIF, clé TVA), livraison, objet, référence, lignes, remise, TVA, frais et acompte. Onglet **Paiement** : montant reçu (vide = reste à payer), mode de paiement (espèces, chèque, virement, Mobile Money) avec référence et banque ou opérateur, n° de la facture réglée, motif. Le reçu affiche le montant reçu en lettres, le reste à payer et un tampon « Payé » ou « Acompte ». Passer une facture remplie en type Reçu garde toutes ses infos.
+- Reçu de paiement (numéro `REC-…`), au format A4 comme la facture : client complet (RCCM, NIF, clé TVA), livraison, objet, référence, lignes, remise, TVA, frais et acompte. Onglet **Paiement** : montant reçu (vide = reste à payer), mode de paiement (espèces, chèque, virement, Mobile Money) avec référence et banque ou opérateur, n° de la facture réglée, motif. Le reçu affiche le montant reçu en lettres et le reste à payer. Passer une facture remplie en type Reçu garde toutes ses infos.
 - Lignes : désignation, détail facultatif, quantité, unité, prix unitaire ; monter, descendre, dupliquer, supprimer. Entrée ajoute une ligne.
 - Remise en % ou en montant, TVA activable (18 % par défaut), frais (livraison, gestion…), acompte et reste à payer.
 - Montant en toutes lettres (« Arrêtée la présente facture à la somme de… »), règles françaises respectées.

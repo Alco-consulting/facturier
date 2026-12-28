@@ -40,13 +40,6 @@ export default function InvoicePreview({ inv, company, totals, receipt }) {
     ['Modalités', inv.terms],
     inv.reference && ['Référence', inv.reference],
   ]).filter((m) => m && m[1])
-  // Reçu : tampon automatique « Payé », ou « Acompte » s'il reste un montant dû.
-  const stamp = isReceipt
-    ? receipt.amount > 0 && (receipt.hasInvoice && !receipt.settled ? 'partial' : 'paid')
-    : inv.status
-  const stampText = isReceipt
-    ? { paid: 'Payé', partial: 'Acompte' }[stamp]
-    : { paid: 'Payée', partial: 'Partiellement payée' }[stamp]
   const wordsAmount = isReceipt ? receipt.amount : totals.total
   const showTable = !isReceipt || items.length > 0
 
@@ -212,7 +205,11 @@ export default function InvoicePreview({ inv, company, totals, receipt }) {
       <div className="inv__spacer" />
 
       <section className="inv__sign">
-        {stamp && <div className={`inv__stamp inv__stamp--${stamp}`}>{stampText}</div>}
+        {!isReceipt && inv.status && (
+          <div className={`inv__stamp inv__stamp--${inv.status}`}>
+            {inv.status === 'paid' ? 'Payée' : 'Partiellement payée'}
+          </div>
+        )}
         <div className="inv__signature">
           <div className="inv__for">Pour {company.name || 'l’entreprise'}</div>
           <div className="inv__stampimg">{company.stamp && <img src={company.stamp} alt="" />}</div>
