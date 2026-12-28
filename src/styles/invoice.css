@@ -177,3 +177,8 @@
 @media print {
   .ph, .ph-row { display: none !important; }
 }
+
+/* ---------- Reçu de paiement ---------- */
+.t-row--strong span:first-child { color: var(--ink); font-weight: 700; }
+.t-row--strong span:last-child { font-weight: 800; }
+.inv__purpose { font-size: 12.5px !important; font-weight: 650; }

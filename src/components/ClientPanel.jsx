@@ -40,27 +40,25 @@ export default function ClientPanel({ inv, patch }) {
         </div>
       </Section>
 
-      {inv.type !== 'RECU' && (
-        <Section title="Livraison">
-          <Toggle checked={s.enabled} onChange={setShip('enabled')}>Livrer à une autre adresse</Toggle>
-          {s.enabled && (
-            <div className="grid2 mt">
-              <Field label="Destinataire" wide>
-                <Text value={s.name} onChange={setShip('name')} placeholder="Nom ou service" />
-              </Field>
-              <Field label="Adresse" wide>
-                <Text value={s.address} onChange={setShip('address')} />
-              </Field>
-              <Field label="Ville et pays">
-                <Text value={s.city} onChange={setShip('city')} />
-              </Field>
-              <Field label="Téléphone">
-                <Text value={s.phone} onChange={setShip('phone')} inputMode="tel" />
-              </Field>
-            </div>
-          )}
-        </Section>
-      )}
+      <Section title="Livraison">
+        <Toggle checked={s.enabled} onChange={setShip('enabled')}>Livrer à une autre adresse</Toggle>
+        {s.enabled && (
+          <div className="grid2 mt">
+            <Field label="Destinataire" wide>
+              <Text value={s.name} onChange={setShip('name')} placeholder="Nom ou service" />
+            </Field>
+            <Field label="Adresse" wide>
+              <Text value={s.address} onChange={setShip('address')} />
+            </Field>
+            <Field label="Ville et pays">
+              <Text value={s.city} onChange={setShip('city')} />
+            </Field>
+            <Field label="Téléphone">
+              <Text value={s.phone} onChange={setShip('phone')} inputMode="tel" />
+            </Field>
+          </div>
+        )}
+      </Section>
     </>
   )
 }

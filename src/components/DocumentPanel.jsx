@@ -4,7 +4,7 @@ import { Area, Field, Group, Section, Segmented, Select, Text } from './ui.jsx'
 
 const currencyOptions = Object.entries(CURRENCIES).map(([value, c]) => ({ value, label: c.label }))
 
-export default function DocumentPanel({ inv, patch, totals }) {
+export default function DocumentPanel({ inv, patch }) {
   const doc = DOC_TYPES[inv.type]
   const isReceipt = inv.type === 'RECU'
 
@@ -12,10 +12,10 @@ export default function DocumentPanel({ inv, patch, totals }) {
     if (type === inv.type) return
     const number = inv.number.replace(/^(FAC|PRO|DEV|REC)(?=-|$)/, DOC_TYPES[type].prefix)
     const p = { type, number, status: type === 'FACTURE' ? inv.status : '' }
-    // Passer d'une facture à un reçu : le reçu reprend client, numéro et reste à payer.
+    // Passer d'une facture remplie à un reçu : tout est gardé, le reçu note la facture réglée.
     const fromInvoice = inv.type === 'FACTURE' || inv.type === 'PROFORMA'
-    if (type === 'RECU' && fromInvoice && inv.items.some(isItemFilled) && !inv.receipt.amount.trim()) {
-      p.receipt = receiptFromInvoice(inv, totals)
+    if (type === 'RECU' && fromInvoice && inv.items.some(isItemFilled) && !inv.receipt.invoiceRef.trim()) {
+      p.receipt = receiptFromInvoice(inv)
     }
     patch(p)
   }
@@ -31,7 +31,7 @@ export default function DocumentPanel({ inv, patch, totals }) {
         />
         {isReceipt && (
           <p className="section__desc mt">
-            Le reçu atteste un paiement. Montant et mode de paiement : onglet Paiement.
+            Le reçu garde toutes les infos de la facture (client, lignes, totaux). Montant reçu et mode de paiement : onglet Paiement.
           </p>
         )}
       </Section>
@@ -47,7 +47,7 @@ export default function DocumentPanel({ inv, patch, totals }) {
           <Field label={isReceipt ? 'Date du paiement' : 'Date d’émission'}>
             <Text type="date" value={inv.date} onChange={(date) => patch({ date })} />
           </Field>
-          {!isReceipt && (
+          {isReceipt ? <span /> : (
             <>
               <Field label={doc.due}>
                 <Text type="date" value={inv.dueDate} onChange={(dueDate) => patch({ dueDate })} />
@@ -69,31 +69,31 @@ export default function DocumentPanel({ inv, patch, totals }) {
               <Field label="Modalités de paiement" wide>
                 <Text value={inv.terms} onChange={(terms) => patch({ terms })} placeholder="Ex. : 50 % à la commande, solde à la livraison" />
               </Field>
-              <Field label="Référence client ou bon de commande">
-                <Text value={inv.reference} onChange={(reference) => patch({ reference })} placeholder="Facultatif" />
-              </Field>
-              {inv.type === 'FACTURE' ? (
-                <Field label="Tampon de statut">
-                  <Select
-                    value={inv.status}
-                    onChange={(status) => patch({ status })}
-                    options={[
-                      { value: '', label: 'Aucun' },
-                      { value: 'paid', label: 'Payée' },
-                      { value: 'partial', label: 'Partiellement payée' },
-                    ]}
-                  />
-                </Field>
-              ) : <span />}
-              <Field label="Objet" wide>
-                <Text value={inv.subject} onChange={(subject) => patch({ subject })} placeholder="Ex. : Déploiement Odoo, phase 1" />
-              </Field>
             </>
           )}
+          <Field label="Référence client ou bon de commande">
+            <Text value={inv.reference} onChange={(reference) => patch({ reference })} placeholder="Facultatif" />
+          </Field>
+          {inv.type === 'FACTURE' ? (
+            <Field label="Tampon de statut">
+              <Select
+                value={inv.status}
+                onChange={(status) => patch({ status })}
+                options={[
+                  { value: '', label: 'Aucun' },
+                  { value: 'paid', label: 'Payée' },
+                  { value: 'partial', label: 'Partiellement payée' },
+                ]}
+              />
+            </Field>
+          ) : <span />}
+          <Field label="Objet" wide>
+            <Text value={inv.subject} onChange={(subject) => patch({ subject })} placeholder="Ex. : Déploiement Odoo, phase 1" />
+          </Field>
         </div>
       </Section>
 
-      <Section title="Remarques" desc={isReceipt ? 'Affichées sous le montant.' : 'Affichées sous le tableau, à gauche des totaux.'}>
+      <Section title="Remarques" desc="Affichées sous le tableau, à gauche des totaux.">
         <Area value={inv.notes} onChange={(notes) => patch({ notes })} rows={3} placeholder="Ex. : Les prix s’entendent hors frais de déplacement." />
       </Section>
     </>

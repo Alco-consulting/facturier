@@ -56,6 +56,8 @@ button { cursor: pointer; }
   padding: 13px 10px 11px; border: 0; border-bottom: 2px solid transparent; background: none;
   font-size: 14px; font-weight: 650; color: var(--ui-muted); white-space: nowrap;
 }
+.tabs--many { gap: 0; }
+.tabs--many .tab { padding-inline: 7px; }
 .tab:hover { color: var(--ui-ink); }
 .tab[aria-selected='true'] { color: var(--ui-ink); border-bottom-color: var(--ui-accent); }
 .tab__count {

@@ -9,13 +9,13 @@ import ItemsPanel from './components/ItemsPanel.jsx'
 import ReceiptPanel from './components/ReceiptPanel.jsx'
 import CompanyPanel from './components/CompanyPanel.jsx'
 import InvoicePreview from './components/InvoicePreview.jsx'
-import ReceiptPreview from './components/ReceiptPreview.jsx'
 import { Modal } from './components/ui.jsx'
 
 const TABS = [
   { id: 'doc', label: 'Document' },
   { id: 'client', label: 'Client' },
   { id: 'items', label: 'Lignes' },
+  { id: 'payment', label: 'Paiement', receiptOnly: true },
   { id: 'company', label: 'Mon entreprise' },
 ]
 
@@ -62,11 +62,13 @@ export default function App() {
   useEffect(() => { setSaveOk(saveCompany(company)) }, [company])
 
   const totals = useMemo(() => computeTotals(inv), [inv])
-  const receipt = useMemo(() => computeReceipt(inv), [inv])
+  const receipt = useMemo(() => computeReceipt(inv, totals), [inv, totals])
   const patch = (p) => setInv((v) => ({ ...v, ...p }))
   const doc = DOC_TYPES[inv.type]
   const isReceipt = inv.type === 'RECU'
-  const dirty = Object.values(inv.client).some((v) => v.trim()) || inv.items.some(isItemFilled) || receipt.amount > 0
+  const tabs = TABS.filter((t) => !t.receiptOnly || isReceipt)
+  const activeTab = tabs.some((t) => t.id === tab) ? tab : 'items'
+  const dirty = Object.values(inv.client).some((v) => v.trim()) || inv.items.some(isItemFilled) || receipt.typed
 
   // Évite de perdre une facture en cours en fermant l'onglet par erreur.
   useEffect(() => {
@@ -135,35 +137,32 @@ export default function App() {
 
       <main className={`workspace workspace--${view}`}>
         <aside className="editor">
-          <nav className="tabs" role="tablist" aria-label="Sections">
-            {TABS.map((t) => (
+          <nav className={`tabs${tabs.length > 4 ? ' tabs--many' : ''}`} role="tablist" aria-label="Sections">
+            {tabs.map((t) => (
               <button
                 key={t.id}
                 type="button"
                 role="tab"
-                aria-selected={tab === t.id}
+                aria-selected={activeTab === t.id}
                 className="tab"
                 onClick={() => setTab(t.id)}
               >
-                {t.id === 'items' && isReceipt ? 'Paiement' : t.label}
-                {t.id === 'items' && !isReceipt && <span className="tab__count">{inv.items.filter(isItemFilled).length}</span>}
+                {t.label}
+                {t.id === 'items' && <span className="tab__count">{inv.items.filter(isItemFilled).length}</span>}
               </button>
             ))}
           </nav>
-          <div className="panel" key={tab}>
-            {tab === 'doc' && <DocumentPanel inv={inv} patch={patch} totals={totals} />}
-            {tab === 'client' && <ClientPanel inv={inv} patch={patch} />}
-            {tab === 'items' && (isReceipt
-              ? <ReceiptPanel inv={inv} patch={patch} receipt={receipt} />
-              : <ItemsPanel inv={inv} patch={patch} totals={totals} />)}
-            {tab === 'company' && <CompanyPanel company={company} setCompany={setCompany} saveOk={saveOk} />}
+          <div className="panel" key={activeTab}>
+            {activeTab === 'doc' && <DocumentPanel inv={inv} patch={patch} />}
+            {activeTab === 'client' && <ClientPanel inv={inv} patch={patch} />}
+            {activeTab === 'items' && <ItemsPanel inv={inv} patch={patch} totals={totals} />}
+            {activeTab === 'payment' && <ReceiptPanel inv={inv} patch={patch} totals={totals} receipt={receipt} />}
+            {activeTab === 'company' && <CompanyPanel company={company} setCompany={setCompany} saveOk={saveOk} />}
           </div>
         </aside>
 
         <ScaledPreview>
-          {isReceipt
-            ? <ReceiptPreview inv={inv} company={company} receipt={receipt} />
-            : <InvoicePreview inv={inv} company={company} totals={totals} />}
+          <InvoicePreview inv={inv} company={company} totals={totals} receipt={receipt} />
         </ScaledPreview>
       </main>
 

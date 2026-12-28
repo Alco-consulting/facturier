@@ -1,5 +1,5 @@
 import defaultLogo from '../assets/logo-alco.png'
-import { addDaysISO, compactDate, currencyOf, fmtNumber, parseNum, roundTo, todayISO } from './format.js'
+import { addDaysISO, compactDate, currencyOf, parseNum, roundTo, todayISO } from './format.js'
 
 export const DOC_TYPES = {
   FACTURE: {
@@ -16,7 +16,7 @@ export const DOC_TYPES = {
   },
   RECU: {
     title: 'Reçu de paiement', short: 'Reçu', prefix: 'REC', billedTo: 'Reçu de', due: '',
-    words: 'La somme de',
+    words: 'Reçu la somme de',
   },
 }
 
@@ -104,32 +104,29 @@ export function newInvoice(company) {
 }
 
 export const newReceipt = () => ({
-  amount: '', method: 'cash', methodRef: '', bank: '', purpose: '',
-  invoiceRef: '', invoiceTotal: '', previouslyPaid: '',
+  amount: '', method: 'cash', methodRef: '', bank: '', purpose: '', invoiceRef: '',
 })
 
-/** Reçu pré-rempli à partir de la facture en cours (montant = reste à payer). */
-export function receiptFromInvoice(inv, totals) {
-  const d = currencyOf(inv.currency).decimals
-  const n = (v) => (v > 0 ? fmtNumber(v, d) : '')
+/** Passer une facture en reçu : on garde tout (client, lignes, totaux) et on note la facture réglée. */
+export function receiptFromInvoice(inv) {
   return {
     ...inv.receipt,
-    amount: n(totals.due),
-    purpose: `Règlement de la ${DOC_TYPES[inv.type].title.toLowerCase()} N° ${inv.number}`,
     invoiceRef: inv.number,
-    invoiceTotal: n(totals.total),
-    previouslyPaid: n(totals.deposit),
+    purpose: inv.receipt.purpose || `Règlement de la ${DOC_TYPES[inv.type].title.toLowerCase()} N° ${inv.number}`,
   }
 }
 
-export function computeReceipt(inv) {
+/**
+ * Montants du reçu. Les lignes donnent le total de la facture et l'acompte déjà versé ;
+ * un montant reçu laissé vide vaut le reste à payer.
+ */
+export function computeReceipt(inv, totals) {
   const d = currencyOf(inv.currency).decimals
-  const r = inv.receipt
-  const amount = roundTo(parseNum(r.amount), d)
-  const invoiceTotal = roundTo(parseNum(r.invoiceTotal), d)
-  const previouslyPaid = roundTo(parseNum(r.previouslyPaid), d)
-  const remaining = roundTo(invoiceTotal - previouslyPaid - amount, d)
-  return { amount, invoiceTotal, previouslyPaid, remaining, settled: invoiceTotal > 0 && remaining <= 0 }
+  const typed = inv.receipt.amount.trim() !== ''
+  const amount = typed ? roundTo(parseNum(inv.receipt.amount), d) : Math.max(0, totals.due)
+  const hasInvoice = totals.total > 0
+  const remaining = roundTo(totals.due - amount, d)
+  return { amount, typed, hasInvoice, remaining, settled: hasInvoice && remaining <= 0 }
 }
 
 export const SAMPLE_ITEMS = () => [
